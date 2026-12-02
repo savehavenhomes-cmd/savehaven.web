@@ -1,15 +1,15 @@
-import Link from "next/link";
 import Image from "next/image";
-import headerLogo from "../../../assets/savehavenlogo.svg";
+import Link from "next/link";
+import newLogo from "../../../assets/new_logo.svg";
 
 export function Wordmark() {
   return (
     <Link href="/" className="wordmark" aria-label="Save Haven Homes home">
       <Image
-        src={headerLogo}
+        src={newLogo}
         alt=""
-        width={173}
-        height={66}
+        width={160}
+        height={64}
         priority
         className="wordmark-image"
       />

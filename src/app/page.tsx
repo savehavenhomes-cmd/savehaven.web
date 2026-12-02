@@ -175,10 +175,6 @@ export default function Home() {
             <br />
             Build Your Future in Abuja.
           </h1>
-          <p className="hero-copy">
-            Discover verified plots in Abuja&apos;s most sought-after
-            neighbourhoods, with a team beside you at every step.
-          </p>
 
           <form action="#properties" className="search-panel">
             <label className="search-field search-location">
@@ -188,7 +184,7 @@ export default function Home() {
                 <input
                   type="search"
                   name="location"
-                  placeholder="Search Maitama, Guzape, Katampe..."
+                  placeholder="Search by location"
                 />
               </span>
             </label>
@@ -196,7 +192,7 @@ export default function Home() {
               <span>Category</span>
               <span className="select-wrap">
                 <select name="category" defaultValue="">
-                  <option value="">All Categories</option>
+                  <option value="">Category</option>
                   <option>Residential</option>
                   <option>Commercial</option>
                   <option>Agricultural</option>
@@ -220,7 +216,7 @@ export default function Home() {
               <span>Plot size</span>
               <span className="select-wrap">
                 <select name="size" defaultValue="">
-                  <option value="">Any Plot Size</option>
+                  <option value="">Plot size</option>
                   <option>Under 500 sqm</option>
                   <option>500 - 1,000 sqm</option>
                   <option>Over 1,000 sqm</option>
