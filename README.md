@@ -29,6 +29,18 @@ Tailwind CSS, and ALATPay.
 
 ## Supabase
 
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from
+your Supabase project. The browser and cookie-based server clients use the
+publishable key; the server client keeps requests scoped to the signed-in user
+and subject to Row Level Security (RLS).
+
+`SUPABASE_SECRET_KEY` is optional and must remain server-only. It bypasses RLS
+and is not used by the current browser or user-session clients. Only use it
+for server operations that explicitly require elevated access and perform
+their own authorization checks. The clients temporarily accept the legacy
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` as a fallback while existing local
+configurations are migrated.
+
 Schema changes must be written as migrations in `supabase/migrations/`. Seed
 data belongs in `supabase/seed.sql`.
 
@@ -38,7 +50,7 @@ npx supabase db reset
 npx supabase gen types typescript --local > src/types/database.ts
 ```
 
-Never expose `SUPABASE_SERVICE_ROLE_KEY` or payment secrets in browser code.
+Never expose `SUPABASE_SECRET_KEY` or payment secrets in browser code.
 
 ## Scripts
 

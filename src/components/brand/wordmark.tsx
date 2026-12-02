@@ -1,16 +1,18 @@
 import Link from "next/link";
+import Image from "next/image";
+import headerLogo from "../../../assets/savehavenlogo.svg";
 
 export function Wordmark() {
   return (
-    <Link
-      href="/"
-      className="font-display text-brand-navy text-lg leading-tight font-semibold"
-      aria-label="Save Haven Homes home"
-    >
-      Save Haven
-      <span className="text-brand-maroon block text-sm tracking-[0.18em]">
-        HOMES
-      </span>
+    <Link href="/" className="wordmark" aria-label="Save Haven Homes home">
+      <Image
+        src={headerLogo}
+        alt=""
+        width={173}
+        height={66}
+        priority
+        className="wordmark-image"
+      />
     </Link>
   );
 }

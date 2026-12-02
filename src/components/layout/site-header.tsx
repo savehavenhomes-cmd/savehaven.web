@@ -3,32 +3,27 @@ import { Wordmark } from "@/components/brand/wordmark";
 
 export function SiteHeader() {
   return (
-    <header className="border-brand-navy/10 sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
+    <header className="site-header">
+      <div className="header-inner">
         <Wordmark />
-        <nav
-          className="text-brand-navy hidden items-center gap-7 text-sm font-semibold md:flex"
-          aria-label="Main navigation"
-        >
-          <Link href="/properties" className="hover:text-brand-maroon">
-            Properties
-          </Link>
-          <Link href="/about" className="hover:text-brand-maroon">
-            About
-          </Link>
-          <Link href="/contact" className="hover:text-brand-maroon">
-            Contact
-          </Link>
-          <Link href="/login" className="hover:text-brand-maroon">
-            Sign in
+        <nav className="header-nav" aria-label="Main navigation">
+          <Link href="#properties">Explore Lands</Link>
+          <Link href="#locations">Locations</Link>
+          <Link href="#why-land">Why Choose Us</Link>
+          <Link href="#about">About Us</Link>
+          <Link href="#contact">Contact</Link>
+        </nav>
+        <div className="header-actions">
+          <Link href="#contact" className="button button-outline header-agent">
+            Speak to an Agent
           </Link>
           <Link
-            href="/properties"
-            className="bg-brand-maroon rounded-md px-5 py-3 text-white"
+            href="#properties"
+            className="button button-primary header-find"
           >
-            Find a property
+            Find Your Land
           </Link>
-        </nav>
+        </div>
       </div>
     </header>
   );
