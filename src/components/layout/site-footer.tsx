@@ -1,37 +1,80 @@
 import Link from "next/link";
-import { Wordmark } from "@/components/brand/wordmark";
+import Image from "next/image";
+import footerLogo from "../../../assets/footerlogo.png";
 
 export function SiteFooter() {
   return (
-    <footer className="bg-brand-navy text-white">
-      <div className="mx-auto max-w-7xl px-6 py-12 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-3">
-          <div>
-            <div className="[&_span]:text-brand-sand [&_a]:text-white">
-              <Wordmark />
-            </div>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-white/70">
-              Secure, transparent real estate ownership across Nigeria.
+    <footer className="site-footer" id="contact">
+      <div className="footer-inner">
+        <div className="footer-main">
+          <div className="footer-brand">
+            <Link href="/" aria-label="Save Haven Homes home">
+              <Image
+                src={footerLogo}
+                alt="Save Haven Homes"
+                className="footer-logo"
+              />
+            </Link>
+            <p>
+              Dedicated to making land ownership safe, transparent, and
+              rewarding for every Nigerian.
             </p>
           </div>
-          <nav
-            className="grid grid-cols-2 gap-3 text-sm"
-            aria-label="Footer navigation"
-          >
-            <Link href="/properties">Properties</Link>
-            <Link href="/about">About</Link>
-            <Link href="/faq">FAQ</Link>
-            <Link href="/contact">Contact</Link>
-          </nav>
-          <div className="text-sm text-white/70">
-            <p>© 2026 Save Haven Homes.</p>
-            <div className="mt-3 flex gap-4">
-              <Link href="/terms">Terms</Link>
-              <Link href="/privacy">Privacy</Link>
-            </div>
+          <FooterLinks
+            title="Quick Links"
+            links={[
+              ["Explore Lands", "#properties"],
+              ["Our Locations", "#locations"],
+              ["Why Choose Us", "#why-land"],
+              ["Contact", "#contact"],
+            ]}
+          />
+          <FooterLinks
+            title="Helpful Information"
+            links={[
+              ["Buying Process", "#documents"],
+              ["Required Documents", "#documents"],
+              ["FAQs", "#documents"],
+              ["Speak to an Agent", "#contact"],
+            ]}
+          />
+          <FooterLinks
+            title="Land For Sale"
+            links={[
+              ["Residential Plots", "#properties"],
+              ["Commercial Land", "#properties"],
+              ["Agricultural Land", "#properties"],
+              ["Investment Land", "#properties"],
+            ]}
+          />
+        </div>
+        <div className="footer-bottom">
+          <span>© 2026 Save Haven Homes. All rights reserved.</span>
+          <div>
+            <Link href="#contact">Privacy Policy</Link>
+            <Link href="#contact">Terms &amp; Conditions</Link>
           </div>
         </div>
       </div>
     </footer>
+  );
+}
+
+function FooterLinks({
+  title,
+  links,
+}: {
+  title: string;
+  links: [string, string][];
+}) {
+  return (
+    <nav className="footer-links" aria-label={title}>
+      <h2>{title}</h2>
+      {links.map(([label, href]) => (
+        <Link key={label} href={href}>
+          {label}
+        </Link>
+      ))}
+    </nav>
   );
 }
