@@ -6,13 +6,12 @@ import {
   Check,
   ChevronDown,
   FileCheck2,
-  FileText,
   MapPin,
   ShieldCheck,
   Users,
-  type LucideIcon,
 } from "lucide-react";
 import { StatsBanner } from "@/components/stats-banner";
+import { landDocuments } from "@/lib/documents";
 import { locations } from "@/lib/locations";
 import plotAerial from "../../assets/plot-aerial.webp";
 import farmAerial from "../../assets/farm-aerial.webp";
@@ -81,39 +80,6 @@ const properties = [
     price: "₦24,000,000",
     image: farmAerial,
     imageAlt: "Illustrative aerial view of cultivated fields and farm plots",
-  },
-];
-
-const documents: { title: string; text: string; icon: LucideIcon }[] = [
-  {
-    title: "Certificate of Occupancy (C of O)",
-    text: "Primary title issued by the FCT Ministry of Lands confirming recognized land ownership.",
-    icon: FileCheck2,
-  },
-  {
-    title: "Right of Occupancy (R of O)",
-    text: "Official grant of the right to occupy and develop land for a specific purpose.",
-    icon: FileText,
-  },
-  {
-    title: "Deed of Assignment",
-    text: "Legally recognized document transferring ownership from the seller to the purchaser.",
-    icon: FileCheck2,
-  },
-  {
-    title: "Registered Survey Plan",
-    text: "Accurate site coordinates and boundaries that confirm the precise plot dimensions.",
-    icon: FileText,
-  },
-  {
-    title: "Allocation Letter",
-    text: "Official plot allocation issued by the estate or developer, where applicable.",
-    icon: FileCheck2,
-  },
-  {
-    title: "Power of Attorney",
-    text: "Formal authorization for a trusted representative to act on a property transaction.",
-    icon: FileText,
   },
 ];
 
@@ -261,7 +227,7 @@ export default function Home() {
                   />
                   <span className="property-type">{property.type}</span>
                   <span
-                    className={`property-status${property.status === "Limited" ? " status-limited" : ""}`}
+                    className={`property-status${property.status === "Limited" ? "status-limited" : ""}`}
                   >
                     <BadgeCheck size={12} aria-hidden="true" />
                     {property.status}
@@ -291,11 +257,9 @@ export default function Home() {
                       Title verified
                     </span>
                   </div>
-                  <Link
-                    href="#contact"
-                    className="property-link"
-                  >
-                    Ask about this plot <ArrowRight size={15} aria-hidden="true" />
+                  <Link href="#contact" className="property-link">
+                    Ask about this plot{" "}
+                    <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 </div>
               </article>
@@ -380,32 +344,32 @@ export default function Home() {
         <div className="section-inner">
           <div className="section-heading">
             <div>
-              <p className="eyebrow eyebrow-maroon">Know what you are buying</p>
               <h2>Clear Documentation Before You Commit</h2>
               <p>
-                Land titles can be complex. We explain each document so you can
-                review title status, ownership history, and purchase details
-                before deciding.
+                Understand the key paperwork involved in a land purchase, from
+                title verification to property boundaries.
               </p>
             </div>
           </div>
           <div className="document-grid">
-            {documents.map(({ title, text, icon: Icon }, index) => (
+            {landDocuments.slice(0, 3).map(({ title, text }, index) => (
               <article className="document-card" key={title}>
                 <div className="document-card-heading">
-                  <span>Document {String(index + 1).padStart(2, "0")}</span>
-                  <Icon size={17} aria-hidden="true" />
+                  <span className="document-card-index" aria-hidden="true">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
                 </div>
                 <h3>{title}</h3>
                 <p>{text}</p>
               </article>
             ))}
           </div>
-          <p className="document-note">
-            <ShieldCheck size={15} aria-hidden="true" />
-            Ask us to walk through the title documents and ownership history
-            with you.
-          </p>
+          <div className="documents-more">
+            <Link href="/documents" className="button button-outline">
+              Explore all land documents{" "}
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </section>
 
@@ -504,9 +468,7 @@ export default function Home() {
         <div className="section-inner">
           <div className="section-heading testimonial-heading">
             <div>
-              <p className="eyebrow eyebrow-maroon">
-                Buyer stories
-              </p>
+              <p className="eyebrow eyebrow-maroon">Buyer stories</p>
               <h2 id="testimonials-title">
                 Trusted by local and diaspora land buyers.
               </h2>
