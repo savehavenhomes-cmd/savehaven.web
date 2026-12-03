@@ -23,36 +23,36 @@ export function SiteFooter() {
           <FooterLinks
             title="Quick Links"
             links={[
-              ["Explore Lands", "#properties"],
-              ["Our Locations", "#locations"],
-              ["Why Choose Us", "#why-land"],
-              ["Contact", "#contact"],
+              ["Explore Lands", "/#properties"],
+              ["Our Locations", "/#locations"],
+              ["Buying Journey", "/#buying-process"],
+              ["Contact", "/#contact"],
             ]}
           />
           <FooterLinks
             title="Helpful Information"
             links={[
-              ["Buying Process", "#documents"],
-              ["Required Documents", "#documents"],
-              ["FAQs", "#documents"],
-              ["Speak to an Agent", "#contact"],
+              ["Buying Process", "/#buying-process"],
+              ["Required Documents", "/#documents"],
+              ["FAQs", "/#documents"],
+              ["Speak to an Agent", "/#contact"],
             ]}
           />
           <FooterLinks
             title="Land For Sale"
             links={[
-              ["Residential Plots", "#properties"],
-              ["Commercial Land", "#properties"],
-              ["Agricultural Land", "#properties"],
-              ["Investment Land", "#properties"],
+              ["Residential Plots", "/#properties"],
+              ["Commercial Land", "/#properties"],
+              ["Agricultural Land", "/#properties"],
+              ["Investment Land", "/#properties"],
             ]}
           />
         </div>
         <div className="footer-bottom">
           <span>© 2026 Save Haven Homes. All rights reserved.</span>
           <div>
-            <Link href="#contact">Privacy Policy</Link>
-            <Link href="#contact">Terms &amp; Conditions</Link>
+            <Link href="/#contact">Privacy Policy</Link>
+            <Link href="/#contact">Terms &amp; Conditions</Link>
           </div>
         </div>
       </div>

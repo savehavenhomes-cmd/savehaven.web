@@ -1,22 +1,25 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   Check,
   ChevronDown,
   FileCheck2,
   FileText,
   MapPin,
-  Search,
   ShieldCheck,
-  Sparkles,
   Users,
   type LucideIcon,
 } from "lucide-react";
+import { StatsBanner } from "@/components/stats-banner";
+import { locations } from "@/lib/locations";
+import plotAerial from "../../assets/plot-aerial.webp";
+import farmAerial from "../../assets/farm-aerial.webp";
+import neighborhoodAerial from "../../assets/neighborhood-aerial.webp";
+import greenEstateAerial from "../../assets/green-estate-aerial.webp";
 
-const generatedImage = (prompt: string) =>
-  `https://coresg-normal.trae.ai/api/ide/v1/tool_text_to_image?prompt=${encodeURIComponent(prompt)}&image_size=landscape_4_3`;
+const destinationBannerImage = greenEstateAerial;
 
 const properties = [
   {
@@ -26,9 +29,8 @@ const properties = [
     status: "Verified",
     area: "500 sqm",
     price: "₦85,000,000",
-    image: generatedImage(
-      "Photorealistic aerial view of a premium residential land estate in Guzape Abuja Nigeria, red earth roads, green vegetation, elegant low-rise homes in the distance, bright natural light, real estate photography, no text",
-    ),
+    image: plotAerial,
+    imageAlt: "Illustrative aerial view of subdivided land and access roads",
   },
   {
     title: "Corner-Piece Diplomatic Plot",
@@ -37,9 +39,8 @@ const properties = [
     status: "Verified",
     area: "1,000 sqm",
     price: "₦380,000,000",
-    image: generatedImage(
-      "Photorealistic wide corner plot in Maitama Abuja Nigeria, quiet paved estate road, landscaped greenery, luxury modern homes in the distance, sunny afternoon, real estate photography, no text",
-    ),
+    image: neighborhoodAerial,
+    imageAlt: "Illustrative aerial view of a tree-lined residential area",
   },
   {
     title: "Serviced Gated Estate Plot",
@@ -48,9 +49,8 @@ const properties = [
     status: "Verified",
     area: "600 sqm",
     price: "₦62,000,000",
-    image: generatedImage(
-      "Photorealistic Abuja gated residential estate with a serviced empty plot, landscaped entrance, paved roads and lush tropical plants, clear morning light, real estate photography, no text",
-    ),
+    image: greenEstateAerial,
+    imageAlt: "Illustrative aerial view of a green estate and open land",
   },
   {
     title: "Commercial Mixed-Use Parcel",
@@ -59,9 +59,8 @@ const properties = [
     status: "Verified",
     area: "1,200 sqm",
     price: "₦210,000,000",
-    image: generatedImage(
-      "Photorealistic commercial development plot in Jabi Abuja Nigeria, urban avenue, modern office buildings in the distance, red earth and tropical trees, real estate photography, no text",
-    ),
+    image: neighborhoodAerial,
+    imageAlt: "Illustrative aerial view of homes, roads, and mature trees",
   },
   {
     title: "Airport Corridor Plot",
@@ -70,9 +69,8 @@ const properties = [
     status: "Limited",
     area: "450 sqm",
     price: "₦18,500,000",
-    image: generatedImage(
-      "Photorealistic residential land near Abuja airport corridor, neat plotted estate, red laterite roads, green scrub and distant homes, warm daylight, real estate photography, no text",
-    ),
+    image: plotAerial,
+    imageAlt: "Illustrative aerial view of land plots and access roads",
   },
   {
     title: "Agricultural & Investment Land",
@@ -81,22 +79,9 @@ const properties = [
     status: "Limited",
     area: "2,000 sqm",
     price: "₦24,000,000",
-    image: generatedImage(
-      "Photorealistic fertile agricultural investment land near Kuje Abuja Nigeria, rolling green field, a few mature trees and a reddish access road, wide view, real estate photography, no text",
-    ),
+    image: farmAerial,
+    imageAlt: "Illustrative aerial view of cultivated fields and farm plots",
   },
-];
-
-const locations = [
-  ["Maitama", "Diplomatic district with premium residential opportunities."],
-  ["Asokoro", "Prestigious Abuja address for refined living."],
-  ["Guzape", "Elevated plots with excellent city views."],
-  ["Katampe", "Rapidly developing estate with strong growth potential."],
-  ["Jabi", "Commercial and residential energy beside the lake."],
-  ["Gwarinpa", "A thriving neighbourhood with room to grow."],
-  ["Life Camp", "A well-connected community with growing demand."],
-  ["Lokogoma", "Accessible residential land for every stage of life."],
-  ["Kuje", "Emerging investment land with long-term potential."],
 ];
 
 const documents: { title: string; text: string; icon: LucideIcon }[] = [
@@ -132,36 +117,26 @@ const documents: { title: string; text: string; icon: LucideIcon }[] = [
   },
 ];
 
-const benefits = [
+const buyingSteps = [
   {
-    title: "Carefully Selected Land",
-    text: "Every plot is reviewed for access, location, and title documentation before it reaches you.",
-    icon: MapPin,
-  },
-  {
-    title: "Transparent Property History",
-    text: "Know the ownership story, title status, and purchase details before you make a decision.",
-    icon: ShieldCheck,
-  },
-  {
-    title: "Clear Documentation",
-    text: "Understand the paperwork and get guided through each step of the buying process.",
-    icon: FileCheck2,
-  },
-  {
-    title: "Guided Site Inspections",
-    text: "See the land for yourself with a local expert who can answer your questions on site.",
+    title: "Tell us what you need",
+    text: "Share your preferred location, budget, and plans for the land.",
     icon: Users,
   },
   {
-    title: "End-to-End Buying Guidance",
-    text: "Get personal support from your first enquiry through allocation and handover.",
-    icon: Check,
+    title: "Explore verified plots",
+    text: "Compare carefully selected plots by location, access, title status, and purchase details.",
+    icon: MapPin,
   },
   {
-    title: "Strategic Abuja Locations",
-    text: "Explore established neighbourhoods and emerging corridors with room to grow.",
-    icon: Sparkles,
+    title: "Inspect and review",
+    text: "Arrange a guided site inspection and review the title documents with our team.",
+    icon: FileCheck2,
+  },
+  {
+    title: "Secure your purchase",
+    text: "We support you from paperwork and payment through allocation and handover.",
+    icon: Check,
   },
 ];
 
@@ -240,7 +215,6 @@ export default function Home() {
               type="submit"
               className="button button-primary search-button"
             >
-              <Search size={15} aria-hidden="true" />
               Search Lands
             </button>
             <div className="popular-searches">
@@ -257,21 +231,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="stats-banner" aria-label="Company statistics">
-        <div className="stats-inner">
-          {[
-            { value: "₦200M+", label: "LAND VALUE MANAGED" },
-            { value: "2,500+", label: "PLOTS LISTED" },
-            { value: "18+", label: "YEARS ESTABLISHED" },
-            { value: "1,200+", label: "HAPPY CLIENTS" },
-          ].map((stat) => (
-            <div className="stat-item" key={stat.label}>
-              <span className="stat-value">{stat.value}</span>
-              <span className="stat-label">{stat.label}</span>
-            </div>
-          ))}
-        </div>
-      </section>
+      <StatsBanner />
 
       <section className="section section-listings" id="properties">
         <div className="section-inner">
@@ -279,116 +239,63 @@ export default function Home() {
             <div>
               <h2>Explore Available Lands</h2>
               <p>
-                Discover carefully selected land opportunities across
-                Abuja&apos;s prime and emerging locations.
+                Every plot is reviewed for location, access, and title
+                documentation, with clear details to help you compare
+                opportunities across Abuja.
               </p>
             </div>
             <Link className="text-link heading-link" href="#contact">
               Need help choosing? <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
-          <div className="listing-filters">
-            <label>
-              <span>Location</span>
-              <select
-                defaultValue="All locations"
-                aria-label="Filter by location"
-              >
-                <option>All locations</option>
-                <option>Maitama</option>
-                <option>Guzape</option>
-                <option>Katampe</option>
-                <option>Jabi</option>
-              </select>
-            </label>
-            <label>
-              <span>Property type</span>
-              <select
-                defaultValue="All property types"
-                aria-label="Filter by property type"
-              >
-                <option>All property types</option>
-                <option>Residential</option>
-                <option>Commercial</option>
-                <option>Agricultural</option>
-              </select>
-            </label>
-            <label>
-              <span>Budget</span>
-              <select defaultValue="Any budget" aria-label="Filter by budget">
-                <option>Any budget</option>
-                <option>Under ₦25m</option>
-                <option>₦25m - ₦100m</option>
-                <option>Above ₦100m</option>
-              </select>
-            </label>
-            <label>
-              <span>Title type</span>
-              <select
-                defaultValue="Any title"
-                aria-label="Filter by title type"
-              >
-                <option>Any title</option>
-                <option>C of O</option>
-                <option>R of O</option>
-                <option>Deed of Assignment</option>
-              </select>
-            </label>
-          </div>
-          <div className="listing-toolbar">
-            <span>Showing 6 sample plots</span>
-            <label>
-              Sort:
-              <select
-                aria-label="Sort properties"
-                defaultValue="Featured first"
-              >
-                <option>Featured first</option>
-                <option>Price: low to high</option>
-                <option>Price: high to low</option>
-              </select>
-            </label>
-          </div>
           <div className="property-grid">
             {properties.map((property) => (
               <article className="property-card" key={property.title}>
-                <div
-                  className="property-image"
-                  role="img"
-                  aria-label={`${property.title} in ${property.location}`}
-                  style={{ backgroundImage: `url("${property.image}")` }}
-                >
+                <div className="property-image">
+                  <Image
+                    className="property-image-asset"
+                    src={property.image}
+                    alt={property.imageAlt}
+                    fill
+                    sizes="(max-width: 420px) calc(100vw - 28px), (max-width: 700px) 50vw, (max-width: 1000px) 50vw, 590px"
+                  />
                   <span className="property-type">{property.type}</span>
                   <span
-                    className={`property-status${property.status === "Limited" ? "status-limited" : ""}`}
+                    className={`property-status${property.status === "Limited" ? " status-limited" : ""}`}
                   >
                     <BadgeCheck size={12} aria-hidden="true" />
                     {property.status}
                   </span>
                 </div>
                 <div className="property-details">
-                  <p className="property-location">
-                    <MapPin size={12} aria-hidden="true" />
-                    {property.location}
-                  </p>
-                  <h3>{property.title}</h3>
+                  <div className="property-heading-row">
+                    <div className="property-title-block">
+                      <p className="property-location">
+                        <MapPin size={13} aria-hidden="true" />
+                        {property.location}
+                      </p>
+                      <h3>{property.title}</h3>
+                    </div>
+                    <p className="property-price">
+                      <small>Asking price</small>
+                      <span>{property.price}</span>
+                    </p>
+                  </div>
                   <div className="property-meta">
-                    <span>
-                      <small>Plot size</small>
+                    <span className="property-meta-item">
+                      <MapPin size={14} aria-hidden="true" />
                       {property.area}
                     </span>
-                    <span>
-                      <small>Documentation</small>
+                    <span className="property-meta-item">
+                      <ShieldCheck size={14} aria-hidden="true" />
                       Title verified
                     </span>
                   </div>
-                  <p className="property-price">{property.price}</p>
                   <Link
                     href="#contact"
-                    className="button button-primary property-button"
+                    className="property-link"
                   >
-                    View Property Details{" "}
-                    <ArrowRight size={13} aria-hidden="true" />
+                    Ask about this plot <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 </div>
               </article>
@@ -403,49 +310,65 @@ export default function Home() {
         </div>
       </section>
 
+      <section
+        className="section section-destination"
+        aria-labelledby="destination-title"
+      >
+        <div className="section-inner">
+          <div className="destination-banner">
+            <Image
+              className="destination-banner-image"
+              src={destinationBannerImage}
+              alt=""
+              fill
+              sizes="(max-width: 700px) calc(100vw - 36px), (max-width: 1268px) calc(100vw - 48px), 1220px"
+            />
+            <div className="destination-copy">
+              <p className="eyebrow eyebrow-light">Not sure where to start?</p>
+              <h2 id="destination-title">Find your place in Abuja.</h2>
+              <p>
+                Explore established districts and emerging corridors to find
+                land that fits your plans.
+              </p>
+              <Link href="#locations" className="button button-light">
+                Explore Abuja locations{" "}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="section section-locations" id="locations">
         <div className="section-inner">
           <div className="section-heading">
             <div>
-              <p className="eyebrow eyebrow-maroon">
-                Abuja properties &amp; communities
-              </p>
               <h2>Explore Land Across Abuja</h2>
               <p>
-                Select a district or growth corridor below to find available
-                plots by neighbourhood.
+                Get to know three of Abuja&apos;s most sought-after areas, then
+                explore all the locations we cover.
               </p>
             </div>
-            <Link className="text-link heading-link" href="#contact">
-              Explore Abuja <ArrowUpRight size={15} aria-hidden="true" />
+            <Link className="button button-outline" href="/locations">
+              All locations <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
-          <div className="location-chips">
-            {[
-              "City Centre",
-              "Prime Districts",
-              "Growth Corridors",
-              "All Locations",
-            ].map((item, index) => (
-              <Link
-                className={index === 0 ? "chip-active" : ""}
-                href="#locations"
-                key={item}
-              >
-                {item}
-              </Link>
-            ))}
-          </div>
           <div className="location-grid">
-            {locations.map(([name, description], index) => (
-              <Link className="location-card" href="#properties" key={name}>
+            {locations.slice(0, 3).map((location) => (
+              <Link
+                className="location-card"
+                href={`/locations#${location.slug}`}
+                key={location.slug}
+              >
                 <div className="location-card-top">
-                  <h3>{name}</h3>
-                  <span>{index < 3 ? "Prime Area" : "Growing Area"}</span>
+                  <h3>{location.name}</h3>
+                  <span>{location.category}</span>
                 </div>
-                <p>{description}</p>
+                <p>{location.summary}</p>
+                <p className="location-card-detail">{location.detail}</p>
                 <span className="location-link">
-                  Explore Properties <ArrowRight size={13} aria-hidden="true" />
+                  More about {location.name}{" "}
+                  <ArrowRight size={13} aria-hidden="true" />
                 </span>
               </Link>
             ))}
@@ -460,9 +383,9 @@ export default function Home() {
               <p className="eyebrow eyebrow-maroon">Know what you are buying</p>
               <h2>Clear Documentation Before You Commit</h2>
               <p>
-                In Abuja real estate, title documents protect every buyer. Get
-                clarity on what you&apos;re reviewing before making a
-                commitment.
+                Land titles can be complex. We explain each document so you can
+                review title status, ownership history, and purchase details
+                before deciding.
               </p>
             </div>
           </div>
@@ -480,54 +403,23 @@ export default function Home() {
           </div>
           <p className="document-note">
             <ShieldCheck size={15} aria-hidden="true" />
-            We help you understand the paperwork before you make a decision.
+            Ask us to walk through the title documents and ownership history
+            with you.
           </p>
-        </div>
-      </section>
-
-      <section className="section section-why" id="why-land">
-        <div className="section-inner why-inner">
-          <div className="why-copy">
-            <p className="eyebrow eyebrow-light">Why buy land with us?</p>
-            <h2>
-              More Than Land.
-              <br />A Foundation
-              <br />
-              for Your Future.
-            </h2>
-            <p>
-              Land is one of the most enduring investments you can make.
-              We&apos;re here to make the journey clear, considered, and secure,
-              from the first conversation to the day you take ownership.
-            </p>
-            <Link href="#contact" className="button button-light">
-              Speak with an Adviser <ArrowRight size={14} aria-hidden="true" />
-            </Link>
-          </div>
-          <div className="benefit-grid">
-            {benefits.map(({ title, text, icon: Icon }) => (
-              <article className="benefit-card" key={title}>
-                <Icon size={18} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </article>
-            ))}
-          </div>
         </div>
       </section>
 
       <section className="section section-community" id="about">
         <div className="section-inner community-inner">
-          <div
-            className="community-image"
-            role="img"
-            aria-label="Aerial view of a growing Abuja residential community"
-            style={{
-              backgroundImage: `url("${generatedImage(
-                "Photorealistic aerial view of a planned Abuja Nigeria residential community, leafy green neighbourhood, red earth construction roads, modern homes, distant Abuja hills, warm morning sunlight, premium real estate editorial photography, no text",
-              )}")`,
-            }}
-          />
+          <div className="community-image">
+            <Image
+              className="community-image-asset"
+              src={neighborhoodAerial}
+              alt="Illustrative aerial view of homes, streets, and green space"
+              fill
+              sizes="(max-width: 700px) calc(100vw - 36px), 50vw"
+            />
+          </div>
           <div className="community-copy">
             <p className="eyebrow eyebrow-maroon">
               Land, location &amp; opportunity
@@ -570,19 +462,64 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section section-testimonials">
+      <section
+        className="section section-journey"
+        id="buying-process"
+        aria-labelledby="journey-title"
+      >
+        <div className="section-inner">
+          <div className="journey-heading">
+            <p className="eyebrow eyebrow-light">Your buying journey</p>
+            <h2 id="journey-title">A clearer path to owning land.</h2>
+            <p>
+              From your first enquiry to handover, our team helps you move
+              forward with confidence.
+            </p>
+          </div>
+          <ol className="journey-grid">
+            {buyingSteps.map(({ title, text, icon: Icon }, index) => (
+              <li className="journey-card" key={title}>
+                <span className="journey-number" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <Icon size={24} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="journey-action">
+            <p>Have questions about buying land in Abuja?</p>
+            <Link href="#contact" className="button button-light">
+              Talk to our team <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section
+        className="section section-testimonials"
+        aria-labelledby="testimonials-title"
+      >
         <div className="section-inner">
           <div className="section-heading testimonial-heading">
             <div>
               <p className="eyebrow eyebrow-maroon">
-                Stories from our community
+                Buyer stories
               </p>
-              <h2>Trusted by Local &amp; Diaspora Land Buyers</h2>
+              <h2 id="testimonials-title">
+                Trusted by local and diaspora land buyers.
+              </h2>
+              <p>
+                Clear guidance and a more confident journey to land ownership.
+              </p>
             </div>
-            <p>Real estate, real relationships, lasting peace of mind.</p>
           </div>
           <div className="testimonial-grid">
             <figure className="testimonial-card">
+              <span className="testimonial-quote-mark" aria-hidden="true">
+                “
+              </span>
               <blockquote>
                 &ldquo;Buying land back home from overseas felt overwhelming.
                 The team guided me through the title documents and kept me
@@ -590,14 +527,20 @@ export default function Home() {
                 investment.&rdquo;
               </blockquote>
               <figcaption>
-                <span className="avatar">AO</span>
+                <span className="avatar" aria-hidden="true">
+                  AO
+                </span>
                 <span>
                   <strong>Amaka Okafor</strong>
                   <small>Verified buyer · Residential plot, Guzape</small>
                 </span>
+                <BadgeCheck size={18} aria-hidden="true" />
               </figcaption>
             </figure>
             <figure className="testimonial-card">
+              <span className="testimonial-quote-mark" aria-hidden="true">
+                “
+              </span>
               <blockquote>
                 &ldquo;They took the time to explain the different title
                 documents and made sure I understood every part of the
@@ -605,11 +548,14 @@ export default function Home() {
                 experience.&rdquo;
               </blockquote>
               <figcaption>
-                <span className="avatar">EB</span>
+                <span className="avatar" aria-hidden="true">
+                  EB
+                </span>
                 <span>
                   <strong>Engr. Ibrahim Danjuma</strong>
                   <small>Verified buyer · Residential plot, Katampe</small>
                 </span>
+                <BadgeCheck size={18} aria-hidden="true" />
               </figcaption>
             </figure>
           </div>
