@@ -33,7 +33,7 @@ export function SiteFooter() {
             title="Helpful Information"
             links={[
               ["Buying Process", "/#buying-process"],
-              ["Required Documents", "/#documents"],
+              ["Required Documents", "/documents"],
               ["FAQs", "/#documents"],
               ["Speak to an Agent", "/#contact"],
             ]}
