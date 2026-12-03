@@ -34,10 +34,10 @@ export function SiteHeader() {
       <div className="header-inner">
         <Wordmark />
         <nav className="header-nav" aria-label="Main navigation">
-          <Link href="#about">About Us</Link>
+          <Link href="/#about">About Us</Link>
         </nav>
         <div className="header-actions">
-          <Link href="#contact" className="button button-light header-agent">
+          <Link href="/#contact" className="button button-light header-agent">
             Speak to an Agent
           </Link>
           <button
@@ -62,17 +62,17 @@ export function SiteHeader() {
         aria-label="Mobile navigation"
         hidden={!menuOpen}
       >
-        <Link href="#locations" onClick={() => setMenuOpen(false)}>
+        <Link href="/#locations" onClick={() => setMenuOpen(false)}>
           Locations
         </Link>
-        <Link href="#about" onClick={() => setMenuOpen(false)}>
+        <Link href="/#about" onClick={() => setMenuOpen(false)}>
           About Us
         </Link>
-        <Link href="#contact" onClick={() => setMenuOpen(false)}>
+        <Link href="/#contact" onClick={() => setMenuOpen(false)}>
           Contact
         </Link>
         <Link
-          href="#contact"
+          href="/#contact"
           className="button button-primary"
           onClick={() => setMenuOpen(false)}
         >
