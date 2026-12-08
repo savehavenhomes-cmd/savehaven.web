@@ -36,6 +36,7 @@ export function SiteFooter() {
               ["Required Documents", "/documents"],
               ["FAQs", "/#documents"],
               ["Speak to an Agent", "/#contact"],
+              ["Admin Login", "/admin/login"],
             ]}
           />
           <FooterLinks

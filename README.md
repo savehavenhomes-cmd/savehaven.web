@@ -52,6 +52,54 @@ npx supabase gen types typescript --local > src/types/database.ts
 
 Never expose `SUPABASE_SECRET_KEY` or payment secrets in browser code.
 
+### Admin dashboard
+
+The admin area is available at `/admin`. Apply the dashboard migration to the
+target Supabase project before using it:
+
+```bash
+npx supabase db push
+```
+
+Create administrator and agent accounts from Supabase Auth (self-service
+registration is not enabled). New accounts receive a `customer` profile by
+default. Promote an account from the Supabase SQL Editor using its Auth email:
+
+```sql
+update public.profiles
+set role = 'admin'
+where id = (
+  select id from auth.users where email = 'admin@example.com'
+);
+```
+
+To enable agent assignment, create the agent's Auth account and set its
+`public.profiles.role` to `agent`. Agent accounts are selectable in booking
+management; agent self-service dashboard access is not part of this release.
+Do not grant roles based on user-editable metadata.
+
+Property images use the private `property-images` Storage bucket created by
+the migration. The application creates short-lived signed URLs only for images
+belonging to published properties; public image URLs expire after 15 minutes.
+An already-issued URL remains valid until it expires, even if a listing is
+unpublished during that window.
+The migration also creates the property, booking, audit-history, and RLS
+policies used by the dashboard. Review and apply migrations through the
+project's normal database change process before deploying application code.
+
+Booking status and assignment emails are sent through Resend when
+`RESEND_API_KEY` and `RESEND_FROM_EMAIL` are configured. The sender address
+must be verified with Resend. If email is not configured or delivery fails,
+the booking change is still saved and the dashboard reports the notification
+issue.
+
+Public inspection requests are accepted only for published properties marked
+available or limited. New requests are private to administrators until an
+agent is assigned; assigned agents can read their own bookings through RLS.
+The database limits each email address to three requests in a 15-minute
+window. Admins can update an appointment in the customer's saved time zone;
+agent assignments are checked for other active appointments within one hour.
+
 ## Scripts
 
 - `npm run dev` - local development

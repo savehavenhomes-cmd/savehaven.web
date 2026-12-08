@@ -14,9 +14,10 @@
 
 ## Upcoming
 
-- Database migrations, RLS, and seed data
-- Authentication and profile/KYC flows
-- Listings and property detail
-- Admin dashboard
+- [x] Add administrator roles, property and booking migrations, and RLS policies
+- [x] Add protected admin dashboard and property publishing workflows
+- [x] Connect public property listings, detail pages, and inspection requests
+- [x] Add booking assignment, status history, and optional email notifications
+- Customer account, profile, and KYC flows
 - Checkout, mock payment, and ALATPay integration
 - Tests, SEO, accessibility, and deployment documentation
