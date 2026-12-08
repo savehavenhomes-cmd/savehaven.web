@@ -7,81 +7,19 @@ import {
   ChevronDown,
   FileCheck2,
   MapPin,
-  ShieldCheck,
   Users,
 } from "lucide-react";
 import { StatsBanner } from "@/components/stats-banner";
+import { PropertyCard } from "@/components/properties/property-card";
 import { landDocuments } from "@/lib/documents";
 import { locations } from "@/lib/locations";
-import plotAerial from "../../assets/plot-aerial.webp";
-import farmAerial from "../../assets/farm-aerial.webp";
-import neighborhoodAerial from "../../assets/neighborhood-aerial.webp";
-import greenEstateAerial from "../../assets/green-estate-aerial.webp";
+import { getPublishedProperties } from "@/lib/properties";
+import neighborhoodAerial from "../../../assets/neighborhood-aerial.webp";
+import greenEstateAerial from "../../../assets/green-estate-aerial.webp";
 
 const destinationBannerImage = greenEstateAerial;
 
-const properties = [
-  {
-    title: "Premium Residential Land",
-    location: "Guzape, Abuja",
-    type: "Residential",
-    status: "Verified",
-    area: "500 sqm",
-    price: "₦85,000,000",
-    image: plotAerial,
-    imageAlt: "Illustrative aerial view of subdivided land and access roads",
-  },
-  {
-    title: "Corner-Piece Diplomatic Plot",
-    location: "Maitama, Abuja",
-    type: "Residential",
-    status: "Verified",
-    area: "1,000 sqm",
-    price: "₦380,000,000",
-    image: neighborhoodAerial,
-    imageAlt: "Illustrative aerial view of a tree-lined residential area",
-  },
-  {
-    title: "Serviced Gated Estate Plot",
-    location: "Katampe, Abuja",
-    type: "Residential",
-    status: "Verified",
-    area: "600 sqm",
-    price: "₦62,000,000",
-    image: greenEstateAerial,
-    imageAlt: "Illustrative aerial view of a green estate and open land",
-  },
-  {
-    title: "Commercial Mixed-Use Parcel",
-    location: "Jabi, Abuja",
-    type: "Commercial",
-    status: "Verified",
-    area: "1,200 sqm",
-    price: "₦210,000,000",
-    image: neighborhoodAerial,
-    imageAlt: "Illustrative aerial view of homes, roads, and mature trees",
-  },
-  {
-    title: "Airport Corridor Plot",
-    location: "Lugbe, Abuja",
-    type: "Residential",
-    status: "Limited",
-    area: "450 sqm",
-    price: "₦18,500,000",
-    image: plotAerial,
-    imageAlt: "Illustrative aerial view of land plots and access roads",
-  },
-  {
-    title: "Agricultural & Investment Land",
-    location: "Kuje, Abuja",
-    type: "Agricultural",
-    status: "Limited",
-    area: "2,000 sqm",
-    price: "₦24,000,000",
-    image: farmAerial,
-    imageAlt: "Illustrative aerial view of cultivated fields and farm plots",
-  },
-];
+export const instant = false;
 
 const buyingSteps = [
   {
@@ -106,7 +44,9 @@ const buyingSteps = [
   },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const properties = await getPublishedProperties();
+
   return (
     <>
       <section className="hero">
@@ -117,7 +57,7 @@ export default function Home() {
             Build Your Future in Abuja.
           </h1>
 
-          <form action="#properties" className="search-panel">
+          <form action="/properties" method="get" className="search-panel">
             <label className="search-field search-location">
               <span>Location or keyword</span>
               <span className="input-wrap">
@@ -146,9 +86,9 @@ export default function Home() {
               <span className="select-wrap">
                 <select name="budget" defaultValue="">
                   <option value="">Any Budget</option>
-                  <option>Under ₦25m</option>
-                  <option>₦25m - ₦100m</option>
-                  <option>Above ₦100m</option>
+                  <option value="under25m">Under ₦25m</option>
+                  <option value="25to100m">₦25m - ₦100m</option>
+                  <option value="over100m">Above ₦100m</option>
                 </select>
                 <ChevronDown size={14} aria-hidden="true" />
               </span>
@@ -158,9 +98,9 @@ export default function Home() {
               <span className="select-wrap">
                 <select name="size" defaultValue="">
                   <option value="">Plot size</option>
-                  <option>Under 500 sqm</option>
-                  <option>500 - 1,000 sqm</option>
-                  <option>Over 1,000 sqm</option>
+                  <option value="under500">Under 500 sqm</option>
+                  <option value="500to1000">500 - 1,000 sqm</option>
+                  <option value="over1000">Over 1,000 sqm</option>
                 </select>
                 <ChevronDown size={14} aria-hidden="true" />
               </span>
@@ -170,9 +110,11 @@ export default function Home() {
               <span className="select-wrap">
                 <select name="title" defaultValue="">
                   <option value="">Any Title</option>
-                  <option>C of O</option>
-                  <option>R of O</option>
-                  <option>Deed of Assignment</option>
+                  <option value="Certificate of Occupancy">
+                    Certificate of Occupancy
+                  </option>
+                  <option value="Right of Occupancy">Right of Occupancy</option>
+                  <option value="Deed of Assignment">Deed of Assignment</option>
                 </select>
                 <ChevronDown size={14} aria-hidden="true" />
               </span>
@@ -214,63 +156,29 @@ export default function Home() {
               Need help choosing? <ArrowRight size={15} aria-hidden="true" />
             </Link>
           </div>
-          <div className="property-grid">
-            {properties.map((property) => (
-              <article className="property-card" key={property.title}>
-                <div className="property-image">
-                  <Image
-                    className="property-image-asset"
-                    src={property.image}
-                    alt={property.imageAlt}
-                    fill
-                    sizes="(max-width: 420px) calc(100vw - 28px), (max-width: 700px) 50vw, (max-width: 1000px) 50vw, 590px"
-                  />
-                  <span className="property-type">{property.type}</span>
-                  <span
-                    className={`property-status${property.status === "Limited" ? "status-limited" : ""}`}
-                  >
-                    <BadgeCheck size={12} aria-hidden="true" />
-                    {property.status}
-                  </span>
-                </div>
-                <div className="property-details">
-                  <div className="property-heading-row">
-                    <div className="property-title-block">
-                      <p className="property-location">
-                        <MapPin size={13} aria-hidden="true" />
-                        {property.location}
-                      </p>
-                      <h3>{property.title}</h3>
-                    </div>
-                    <p className="property-price">
-                      <small>Asking price</small>
-                      <span>{property.price}</span>
-                    </p>
-                  </div>
-                  <div className="property-meta">
-                    <span className="property-meta-item">
-                      <MapPin size={14} aria-hidden="true" />
-                      {property.area}
-                    </span>
-                    <span className="property-meta-item">
-                      <ShieldCheck size={14} aria-hidden="true" />
-                      Title verified
-                    </span>
-                  </div>
-                  <Link href="#contact" className="property-link">
-                    Ask about this plot{" "}
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="center-action">
-            <Link href="#contact" className="button button-outline">
-              <ArrowRight size={14} aria-hidden="true" />
-              View All Properties
-            </Link>
-          </div>
+          {properties.length > 0 ? (
+            <div className="property-grid">
+              {properties.map((property) => (
+                <PropertyCard property={property} key={property.id} />
+              ))}
+            </div>
+          ) : (
+            <div className="property-empty">
+              <h3>New listings are on the way</h3>
+              <p>
+                Contact our team for help finding a property that fits your
+                plans.
+              </p>
+            </div>
+          )}
+          {properties.length > 0 && (
+            <div className="center-action">
+              <Link href="/properties" className="button button-outline">
+                <ArrowRight size={14} aria-hidden="true" />
+                View All Properties
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 

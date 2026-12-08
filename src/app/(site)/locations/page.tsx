@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import { locations } from "@/lib/locations";
-import plotAerial from "../../../assets/plot-aerial.webp";
+import plotAerial from "../../../../assets/plot-aerial.webp";
 
 export const metadata: Metadata = {
   title: "Abuja Land Locations",
