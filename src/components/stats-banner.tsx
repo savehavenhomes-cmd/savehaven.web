@@ -4,14 +4,18 @@ import { useEffect, useRef, useState } from "react";
 
 const stats = [
   {
-    amount: 200,
+    amount: 1,
     prefix: "₦",
-    suffix: "M+",
-    label: "LAND VALUE MANAGED",
+    suffix: "B+",
+    label: "IN SALES",
   },
-  { amount: 2500, prefix: "", suffix: "+", label: "PLOTS LISTED" },
-  { amount: 18, prefix: "", suffix: "+", label: "YEARS ESTABLISHED" },
-  { amount: 1200, prefix: "", suffix: "+", label: "HAPPY CLIENTS" },
+  { amount: 500, prefix: "", suffix: "+", label: "TOTAL CLIENTS" },
+  {
+    amount: 500,
+    prefix: "",
+    suffix: "+",
+    label: "REAL ESTATE TRAINEES TRAINED",
+  },
 ];
 
 const numberFormatter = new Intl.NumberFormat("en-NG");
@@ -54,9 +58,7 @@ export function StatsBanner() {
           const easedProgress = 1 - (1 - progress) ** 3;
 
           setValues(
-            stats.map((stat) =>
-              Math.round(stat.amount * easedProgress),
-            ),
+            stats.map((stat) => Math.round(stat.amount * easedProgress)),
           );
 
           if (progress < 1) {

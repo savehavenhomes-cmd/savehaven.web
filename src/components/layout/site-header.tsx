@@ -2,10 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Wordmark } from "@/components/brand/wordmark";
 
-export function SiteHeader() {
+export function SiteHeader({
+  transparentOnTop = false,
+}: {
+  transparentOnTop?: boolean;
+}) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -29,7 +34,9 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`site-header ${scrolled ? "is-scrolled" : "is-transparent"}`}
+      className={`site-header ${
+        transparentOnTop && !scrolled ? "is-transparent" : "is-scrolled"
+      }`}
     >
       <div className="header-inner">
         <Wordmark />
@@ -81,4 +88,10 @@ export function SiteHeader() {
       </nav>
     </header>
   );
+}
+
+export function RouteAwareSiteHeader() {
+  const pathname = usePathname();
+
+  return <SiteHeader transparentOnTop={pathname === "/"} />;
 }

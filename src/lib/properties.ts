@@ -8,12 +8,21 @@ export type PropertyImage = {
   url: string;
 };
 
+export type EstateSummary = {
+  name: string;
+  description: string;
+  location: string;
+  features: string[];
+};
+
 export type PropertyRecord = {
   id: string;
   slug: string;
   title: string;
   description: string;
   property_type: "Residential" | "Commercial" | "Agricultural";
+  estate_id: string | null;
+  estate_features: string[];
   location: string;
   area_sqm: number;
   price_ngn: number;
@@ -31,8 +40,19 @@ export type PropertyRecord = {
 };
 
 export type PublishedProperty = PropertyRecord & {
+  estate: EstateSummary | null;
   images: PropertyImage[];
 };
+
+type PropertyWithEstateRelation = PropertyRecord & {
+  estate: EstateSummary | EstateSummary[] | null;
+};
+
+function normalizeEstate(
+  estate: PropertyWithEstateRelation["estate"],
+): EstateSummary | null {
+  return Array.isArray(estate) ? (estate[0] ?? null) : estate;
+}
 
 export type PropertySearchFilters = {
   location?: string;
@@ -41,6 +61,60 @@ export type PropertySearchFilters = {
   size?: string;
   title?: string;
 };
+
+export type AdminEstateOption = {
+  id: string;
+  name: string;
+  location: string;
+  features: string[];
+  propertyFeatureOptions: string[];
+};
+
+export async function getAdminEstateOptions(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+): Promise<AdminEstateOption[]> {
+  const [{ data: estates, error: estateError }, { data: properties, error }] =
+    await Promise.all([
+      supabase
+        .from("estates")
+        .select("id, name, location, features")
+        .order("name", { ascending: true }),
+      supabase
+        .from("properties")
+        .select("estate_id, features, status")
+        .not("estate_id", "is", null)
+        .neq("status", "archived"),
+    ]);
+
+  if (estateError) {
+    throw new Error(`Could not load estates: ${estateError.message}`);
+  }
+  if (error) {
+    throw new Error(
+      `Could not load estate property features: ${error.message}`,
+    );
+  }
+
+  const featuresByEstate = new Map<string, Set<string>>();
+  for (const property of properties ?? []) {
+    if (!property.estate_id) {
+      continue;
+    }
+    const features =
+      featuresByEstate.get(property.estate_id) ?? new Set<string>();
+    for (const feature of property.features) {
+      features.add(feature);
+    }
+    featuresByEstate.set(property.estate_id, features);
+  }
+
+  return (estates ?? []).map((estate) => ({
+    ...estate,
+    propertyFeatureOptions: [
+      ...(featuresByEstate.get(estate.id) ?? new Set<string>()),
+    ],
+  }));
+}
 
 export async function signPropertyImages(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -88,7 +162,7 @@ export async function getPublishedProperties({
   let query = supabase
     .from("properties")
     .select(
-      "id, slug, title, description, property_type, location, area_sqm, price_ngn, title_type, title_verified, features, status, availability, updated_at, property_images(storage_path, alt_text, sort_order)",
+      "id, slug, title, description, property_type, estate_id, estate_features, location, area_sqm, price_ngn, title_type, title_verified, features, status, availability, updated_at, estate:estates(name, description, location, features), property_images(storage_path, alt_text, sort_order)",
     )
     .eq("status", "published")
     .in("availability", ["available", "limited"])
@@ -134,15 +208,24 @@ export async function getPublishedProperties({
     throw new Error(`Could not load published properties: ${error.message}`);
   }
 
-  const properties = (data ?? []) as PropertyRecord[];
+  const properties = (data ?? []) as PropertyWithEstateRelation[];
   return Promise.all(
-    properties.map(async (property) => ({
-      ...property,
-      images: await signPropertyImages(
-        supabase,
-        property.property_images ?? [],
-      ),
-    })),
+    properties.map(async (property) => {
+      const estate = normalizeEstate(property.estate);
+      return {
+        ...property,
+        estate,
+        estate_features: estate
+          ? property.estate_features.filter((feature) =>
+              estate.features.includes(feature),
+            )
+          : [],
+        images: await signPropertyImages(
+          supabase,
+          property.property_images ?? [],
+        ),
+      };
+    }),
   );
 }
 
@@ -151,7 +234,7 @@ export async function getPropertyBySlug(slug: string) {
   const { data, error } = await supabase
     .from("properties")
     .select(
-      "id, slug, title, description, property_type, location, area_sqm, price_ngn, title_type, title_verified, features, status, availability, updated_at, property_images(storage_path, alt_text, sort_order)",
+      "id, slug, title, description, property_type, estate_id, estate_features, location, area_sqm, price_ngn, title_type, title_verified, features, status, availability, updated_at, estate:estates(name, description, location, features), property_images(storage_path, alt_text, sort_order)",
     )
     .eq("slug", slug)
     .eq("status", "published")
@@ -165,9 +248,16 @@ export async function getPropertyBySlug(slug: string) {
     return null;
   }
 
-  const property = data as PropertyRecord;
+  const property = data as PropertyWithEstateRelation;
+  const estate = normalizeEstate(property.estate);
   return {
     ...property,
+    estate,
+    estate_features: estate
+      ? property.estate_features.filter((feature) =>
+          estate.features.includes(feature),
+        )
+      : [],
     images: await signPropertyImages(supabase, property.property_images ?? []),
   };
 }

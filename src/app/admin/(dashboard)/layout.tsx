@@ -1,5 +1,11 @@
 import Link from "next/link";
-import { LayoutDashboard, CalendarDays, House, Plus } from "lucide-react";
+import {
+  LayoutDashboard,
+  CalendarDays,
+  House,
+  Plus,
+  Trees,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { signOutAdmin } from "@/app/admin/actions";
 import { AdminBrand } from "@/components/admin/admin-brand";
@@ -10,6 +16,7 @@ export const instant = false;
 const navigation = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
   { href: "/admin/properties", label: "Properties", icon: House },
+  { href: "/admin/estates", label: "Estates", icon: Trees },
   { href: "/admin/bookings", label: "Agent bookings", icon: CalendarDays },
 ];
 

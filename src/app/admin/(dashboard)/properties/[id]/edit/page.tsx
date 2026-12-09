@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 import { PropertyEditor } from "@/components/admin/property-editor";
 import { changePropertyStatus } from "@/app/admin/actions";
 import { requireAdmin } from "@/lib/admin";
-import { signPropertyImages, type PropertyRecord } from "@/lib/properties";
+import {
+  getAdminEstateOptions,
+  signPropertyImages,
+  type PropertyRecord,
+} from "@/lib/properties";
 
 export default async function EditPropertyPage({
   params,
@@ -14,13 +18,16 @@ export default async function EditPropertyPage({
 }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
   const { supabase, user } = await requireAdmin();
-  const { data, error } = await supabase
-    .from("properties")
-    .select(
-      "id, slug, title, description, property_type, location, area_sqm, price_ngn, title_type, title_verified, features, status, availability, updated_at, property_images(storage_path, alt_text, sort_order)",
-    )
-    .eq("id", id)
-    .maybeSingle();
+  const [{ data, error }, estates] = await Promise.all([
+    supabase
+      .from("properties")
+      .select(
+        "id, slug, title, description, property_type, estate_id, estate_features, location, area_sqm, price_ngn, title_type, title_verified, features, status, availability, updated_at, property_images(storage_path, alt_text, sort_order)",
+      )
+      .eq("id", id)
+      .maybeSingle(),
+    getAdminEstateOptions(supabase),
+  ]);
 
   if (error) {
     throw new Error(`Could not load this property: ${error.message}`);
@@ -100,6 +107,7 @@ export default async function EditPropertyPage({
       <PropertyEditor
         userId={user.id}
         property={property}
+        estates={estates}
         images={images}
         errorMessage={errorMessage}
         warningMessage={warningMessage}

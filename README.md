@@ -86,6 +86,12 @@ unpublished during that window.
 The migration also creates the property, booking, audit-history, and RLS
 policies used by the dashboard. Review and apply migrations through the
 project's normal database change process before deploying application code.
+Estates can be managed from `/admin/estates`. Add shared features to an estate's
+feature list, then choose which features apply when linking a residential
+property. Property-specific feature options are also reused among properties
+in the same estate. Other property types and standalone residential properties
+remain unlinked. Apply all migrations with `npx supabase db push` before using
+estate management.
 
 Booking status and assignment emails are sent through Resend when
 `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are configured. The sender address
