@@ -75,6 +75,7 @@ export default async function PropertyDetailPage({ params }: Props) {
               : "Title information available"}
           </span>
           <span>{property.property_type}</span>
+          {property.estate && <span>Part of {property.estate.name}</span>}
         </div>
 
         <div className="property-detail-layout">
@@ -83,7 +84,11 @@ export default async function PropertyDetailPage({ params }: Props) {
               <div className="property-detail-gallery">
                 {property.images.map((image, index) => (
                   <div
-                    className={`property-detail-image${index === 0 ? "is-cover" : ""}`}
+                    className={
+                      index === 0
+                        ? "property-detail-image is-cover"
+                        : "property-detail-image"
+                    }
                     key={image.path}
                   >
                     <Image
@@ -91,11 +96,7 @@ export default async function PropertyDetailPage({ params }: Props) {
                       alt={image.alt || `${property.title} photo ${index + 1}`}
                       fill
                       unoptimized
-                      sizes={
-                        index === 0
-                          ? "(max-width: 760px) 100vw, 65vw"
-                          : "(max-width: 760px) 50vw, 30vw"
-                      }
+                      sizes="(max-width: 760px) 100vw, 65vw"
                       priority={index === 0}
                     />
                   </div>
@@ -113,6 +114,22 @@ export default async function PropertyDetailPage({ params }: Props) {
                   "Contact our team for further property details."}
               </p>
             </section>
+            {property.estate?.description && (
+              <section className="property-detail-section">
+                <h2>About {property.estate.name}</h2>
+                <p>{property.estate.description}</p>
+              </section>
+            )}
+            {property.estate && property.estate_features.length > 0 ? (
+              <section className="property-detail-section">
+                <h2>{property.estate.name} features</h2>
+                <ul className="property-feature-list">
+                  {property.estate_features.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {property.features.length > 0 && (
               <section className="property-detail-section">
                 <h2>Property features</h2>

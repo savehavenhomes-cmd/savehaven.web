@@ -1,6 +1,9 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { SiteHeader } from "@/components/layout/site-header";
+import {
+  RouteAwareSiteHeader,
+  SiteHeader,
+} from "@/components/layout/site-header";
 
 export default function PublicSiteLayout({
   children,
@@ -9,7 +12,9 @@ export default function PublicSiteLayout({
 }) {
   return (
     <>
-      <SiteHeader />
+      <Suspense fallback={<SiteHeader />}>
+        <RouteAwareSiteHeader />
+      </Suspense>
       <main className="flex-1">{children}</main>
       <SiteFooter />
     </>

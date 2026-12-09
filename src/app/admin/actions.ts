@@ -26,6 +26,14 @@ const propertySchema = z.object({
   title: z.string().trim().min(5).max(160),
   description: z.string().trim().max(10000),
   propertyType: z.enum(["Residential", "Commercial", "Agricultural"]),
+  estateId: z.union([z.literal(""), z.string().uuid()]),
+  estateFeatures: z
+    .array(z.string().trim().min(1).max(120))
+    .max(30)
+    .refine(
+      (features) => new Set(features).size === features.length,
+      "Estate features can only be selected once.",
+    ),
   location: z.string().trim().min(2).max(180),
   areaSqm: z.coerce.number().positive().max(100000000),
   priceNgn: z.coerce.number().positive().max(1000000000000),
@@ -33,6 +41,22 @@ const propertySchema = z.object({
   titleVerified: z.boolean(),
   availability: z.enum(["available", "limited", "reserved", "sold"]),
   features: z.array(z.string().trim().min(1).max(120)).max(30),
+});
+
+const estateSchema = z.object({
+  estateId: z.union([z.literal(""), z.string().uuid()]),
+  name: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(10000),
+  location: z.string().trim().min(2).max(180),
+  features: z
+    .array(z.string().trim().min(1).max(120))
+    .max(30)
+    .refine(
+      (features) =>
+        new Set(features.map((feature) => feature.toLowerCase())).size ===
+        features.length,
+      "Estate features must be unique.",
+    ),
 });
 
 const bookingSchema = z.object({
@@ -154,22 +178,24 @@ export async function saveProperty(
     title: formString(formData, "title"),
     description: formString(formData, "description"),
     propertyType: formString(formData, "propertyType"),
+    estateId: formString(formData, "estateId"),
+    estateFeatures: formData.getAll("estateFeatures"),
     location: formString(formData, "location"),
     areaSqm: formString(formData, "areaSqm"),
     priceNgn: formString(formData, "priceNgn"),
     titleType: formString(formData, "titleType"),
     titleVerified: formData.get("titleVerified") === "on",
     availability: formString(formData, "availability"),
-    features: formString(formData, "features")
-      .split(/\r?\n/)
-      .map((feature) => feature.trim())
-      .filter(Boolean),
+    features: formData.getAll("features"),
   });
 
   if (!parsed.success) {
     return {
       error: parsed.error.issues[0]?.message ?? "Check the property details.",
     };
+  }
+  if (parsed.data.estateId && parsed.data.propertyType !== "Residential") {
+    return { error: "Only residential properties can belong to an estate." };
   }
 
   let images: z.infer<typeof imageSchema>;
@@ -262,8 +288,42 @@ export async function saveProperty(
     title_verified: parsed.data.titleVerified,
     availability: parsed.data.availability,
     features: parsed.data.features,
+    estate_id: parsed.data.estateId || null,
+    estate_features: parsed.data.estateFeatures,
     updated_by: user.id,
   };
+
+  if (parsed.data.estateId) {
+    const { data: estate, error: estateError } = await supabase
+      .from("estates")
+      .select("id, features")
+      .eq("id", parsed.data.estateId)
+      .maybeSingle();
+    if (estateError) {
+      return {
+        error: `Could not verify the selected estate: ${estateError.message}`,
+      };
+    }
+    if (!estate) {
+      return {
+        error: "The selected estate no longer exists. Refresh and try again.",
+      };
+    }
+    if (
+      parsed.data.estateFeatures.some(
+        (feature) => !estate.features.includes(feature),
+      )
+    ) {
+      return {
+        error:
+          "One or more selected estate features have changed. Refresh and select them again.",
+      };
+    }
+  } else if (parsed.data.estateFeatures.length) {
+    return {
+      error: "Estate features can only be selected for a linked property.",
+    };
+  }
 
   let savedProperty: { id: string; slug: string } | null = null;
   if (propertyId) {
@@ -362,6 +422,76 @@ export async function saveProperty(
   redirect(
     `/admin/properties/${savedProperty.id}/edit?saved=1${imageCleanupWarning ? "&warning=image-cleanup" : ""}`,
   );
+}
+
+export async function saveEstate(
+  _previousState: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const parsed = estateSchema.safeParse({
+    estateId: formString(formData, "estateId"),
+    name: formString(formData, "name"),
+    description: formString(formData, "description"),
+    location: formString(formData, "location"),
+    features: formData.getAll("features"),
+  });
+
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message ?? "Check the estate details.",
+    };
+  }
+
+  const { supabase, user } = await requireAdmin();
+  const values = {
+    name: parsed.data.name,
+    description: parsed.data.description,
+    location: parsed.data.location,
+    features: parsed.data.features,
+    updated_by: user.id,
+  };
+  let estateId = parsed.data.estateId;
+
+  if (estateId) {
+    const { data, error } = await supabase
+      .from("estates")
+      .update(values)
+      .eq("id", estateId)
+      .select("id")
+      .maybeSingle();
+    if (error) {
+      return { error: `Could not save this estate: ${error.message}` };
+    }
+    if (!data) {
+      return { error: "This estate no longer exists. Refresh and try again." };
+    }
+  } else {
+    const { data, error } = await supabase
+      .from("estates")
+      .insert({ ...values, created_by: user.id })
+      .select("id")
+      .single();
+    if (error) {
+      return { error: `Could not create this estate: ${error.message}` };
+    }
+    estateId = data.id;
+  }
+
+  const { data: linkedProperties, error: linkedPropertiesError } =
+    await supabase.from("properties").select("slug").eq("estate_id", estateId);
+  if (linkedPropertiesError) {
+    return {
+      error: `Estate saved, but linked listings could not be refreshed: ${linkedPropertiesError.message}`,
+    };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/admin/estates");
+  revalidatePath("/admin/properties");
+  for (const property of linkedProperties ?? []) {
+    revalidatePath(`/properties/${property.slug}`);
+  }
+  redirect(`/admin/estates/${estateId}/edit?saved=1`);
 }
 
 export async function changePropertyStatus(formData: FormData) {

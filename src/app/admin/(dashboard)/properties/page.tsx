@@ -34,7 +34,7 @@ export default async function AdminPropertiesPage({
   let query = supabase
     .from("properties")
     .select(
-      "id, slug, title, location, status, availability, price_ngn, updated_at",
+      "id, slug, title, location, status, availability, price_ngn, updated_at, estates(name)",
       {
         count: "exact",
       },
@@ -121,107 +121,134 @@ export default async function AdminPropertiesPage({
                 </tr>
               </thead>
               <tbody>
-                {properties.map((property) => (
-                  <tr key={property.id}>
-                    <td>
-                      <strong>{property.title}</strong>
-                      <small className="admin-table-secondary">
-                        {property.location}
-                      </small>
-                    </td>
-                    <td>
-                      {new Intl.NumberFormat("en-NG", {
-                        style: "currency",
-                        currency: "NGN",
-                        maximumFractionDigits: 0,
-                      }).format(property.price_ngn)}
-                    </td>
-                    <td>{property.availability.replaceAll("_", " ")}</td>
-                    <td>
-                      <span
-                        className={`admin-status status-${property.status}`}
-                      >
-                        {property.status}
-                      </span>
-                    </td>
-                    <td>
-                      {new Intl.DateTimeFormat("en-NG", {
-                        dateStyle: "medium",
-                      }).format(new Date(property.updated_at))}
-                    </td>
-                    <td>
-                      <div className="admin-row-actions">
-                        <Link
-                          className="admin-inline-link"
-                          href={`/admin/properties/${property.id}/edit`}
+                {properties.map((property) => {
+                  const estate = Array.isArray(property.estates)
+                    ? property.estates[0]
+                    : property.estates;
+                  return (
+                    <tr key={property.id}>
+                      <td>
+                        <strong>{property.title}</strong>
+                        <small className="admin-table-secondary">
+                          {property.location}
+                        </small>
+                        <small className="admin-table-secondary">
+                          {estate?.name
+                            ? `Estate: ${estate.name}`
+                            : "Standalone"}
+                        </small>
+                      </td>
+                      <td>
+                        {new Intl.NumberFormat("en-NG", {
+                          style: "currency",
+                          currency: "NGN",
+                          maximumFractionDigits: 0,
+                        }).format(property.price_ngn)}
+                      </td>
+                      <td>{property.availability.replaceAll("_", " ")}</td>
+                      <td>
+                        <span
+                          className={`admin-status status-${property.status}`}
                         >
-                          Edit
-                        </Link>
-                        {property.status === "published" ? (
-                          <form action={changePropertyStatus}>
-                            <input
-                              type="hidden"
-                              name="propertyId"
-                              value={property.id}
-                            />
-                            <input type="hidden" name="status" value="draft" />
-                            <button className="admin-text-button" type="submit">
-                              Unpublish
-                            </button>
-                          </form>
-                        ) : property.status === "archived" ? (
-                          <form action={changePropertyStatus}>
-                            <input
-                              type="hidden"
-                              name="propertyId"
-                              value={property.id}
-                            />
-                            <input type="hidden" name="status" value="draft" />
-                            <button className="admin-text-button" type="submit">
-                              Restore
-                            </button>
-                          </form>
-                        ) : (
-                          <form action={changePropertyStatus}>
-                            <input
-                              type="hidden"
-                              name="propertyId"
-                              value={property.id}
-                            />
-                            <input
-                              type="hidden"
-                              name="status"
-                              value="published"
-                            />
-                            <button className="admin-text-button" type="submit">
-                              Publish
-                            </button>
-                          </form>
-                        )}
-                        {property.status !== "archived" && (
-                          <form action={changePropertyStatus}>
-                            <input
-                              type="hidden"
-                              name="propertyId"
-                              value={property.id}
-                            />
-                            <input
-                              type="hidden"
-                              name="status"
-                              value="archived"
-                            />
-                            <button
-                              className="admin-text-button danger"
-                              type="submit"
-                            >
-                              Archive
-                            </button>
-                          </form>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {property.status}
+                        </span>
+                      </td>
+                      <td>
+                        {new Intl.DateTimeFormat("en-NG", {
+                          dateStyle: "medium",
+                        }).format(new Date(property.updated_at))}
+                      </td>
+                      <td>
+                        <div className="admin-row-actions">
+                          <Link
+                            className="admin-inline-link"
+                            href={`/admin/properties/${property.id}/edit`}
+                          >
+                            Edit
+                          </Link>
+                          {property.status === "published" ? (
+                            <form action={changePropertyStatus}>
+                              <input
+                                type="hidden"
+                                name="propertyId"
+                                value={property.id}
+                              />
+                              <input
+                                type="hidden"
+                                name="status"
+                                value="draft"
+                              />
+                              <button
+                                className="admin-text-button"
+                                type="submit"
+                              >
+                                Unpublish
+                              </button>
+                            </form>
+                          ) : property.status === "archived" ? (
+                            <form action={changePropertyStatus}>
+                              <input
+                                type="hidden"
+                                name="propertyId"
+                                value={property.id}
+                              />
+                              <input
+                                type="hidden"
+                                name="status"
+                                value="draft"
+                              />
+                              <button
+                                className="admin-text-button"
+                                type="submit"
+                              >
+                                Restore
+                              </button>
+                            </form>
+                          ) : (
+                            <form action={changePropertyStatus}>
+                              <input
+                                type="hidden"
+                                name="propertyId"
+                                value={property.id}
+                              />
+                              <input
+                                type="hidden"
+                                name="status"
+                                value="published"
+                              />
+                              <button
+                                className="admin-text-button"
+                                type="submit"
+                              >
+                                Publish
+                              </button>
+                            </form>
+                          )}
+                          {property.status !== "archived" && (
+                            <form action={changePropertyStatus}>
+                              <input
+                                type="hidden"
+                                name="propertyId"
+                                value={property.id}
+                              />
+                              <input
+                                type="hidden"
+                                name="status"
+                                value="archived"
+                              />
+                              <button
+                                className="admin-text-button danger"
+                                type="submit"
+                              >
+                                Archive
+                              </button>
+                            </form>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
