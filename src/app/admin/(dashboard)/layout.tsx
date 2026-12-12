@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { signOutAdmin } from "@/app/admin/actions";
 import { AdminBrand } from "@/components/admin/admin-brand";
+import { AdminMobileNavigation } from "@/components/admin/admin-mobile-navigation";
 import { requireAdmin } from "@/lib/admin";
 
 export const instant = false;
@@ -29,8 +30,7 @@ export default async function AdminLayout({
 
   return (
     <div className="admin-shell">
-      <aside className="admin-sidebar">
-        <AdminBrand href="/admin" />
+      <AdminMobileNavigation brand={<AdminBrand href="/admin" />}>
         <nav className="admin-nav" aria-label="Administration">
           {navigation.map(({ href, label, icon: Icon }) => (
             <Link href={href} key={href}>
@@ -57,7 +57,7 @@ export default async function AdminLayout({
             </button>
           </form>
         </div>
-      </aside>
+      </AdminMobileNavigation>
       <main className="admin-main">{children}</main>
     </div>
   );
