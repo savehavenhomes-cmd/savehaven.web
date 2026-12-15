@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { AdminBrand } from "@/components/admin/admin-brand";
@@ -11,6 +12,7 @@ export default async function AdminLoginPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  await connection();
   const params = await searchParams;
   const supabase = await createClient();
   const {
