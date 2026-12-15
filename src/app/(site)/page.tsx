@@ -9,6 +9,7 @@ import {
   MapPin,
   Users,
 } from "lucide-react";
+import { connection } from "next/server";
 import { StatsBanner } from "@/components/stats-banner";
 import { PropertyCard } from "@/components/properties/property-card";
 import { landDocuments } from "@/lib/documents";
@@ -45,6 +46,7 @@ const buyingSteps = [
 ];
 
 export default async function Home() {
+  await connection();
   const properties = await getPublishedProperties();
 
   return (

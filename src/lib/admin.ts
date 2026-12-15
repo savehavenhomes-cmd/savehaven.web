@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isAuthSessionMissingError } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -10,7 +11,7 @@ export async function requireAdmin() {
     error: userError,
   } = await supabase.auth.getUser();
 
-  if (userError) {
+  if (userError && !isAuthSessionMissingError(userError)) {
     throw new Error(`Could not verify the current user: ${userError.message}`);
   }
 

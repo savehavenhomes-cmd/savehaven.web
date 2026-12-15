@@ -6,6 +6,7 @@ import {
   Plus,
   Trees,
 } from "lucide-react";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { signOutAdmin } from "@/app/admin/actions";
 import { AdminBrand } from "@/components/admin/admin-brand";
@@ -26,6 +27,7 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
+  await connection();
   const { profile, user } = await requireAdmin();
 
   return (
